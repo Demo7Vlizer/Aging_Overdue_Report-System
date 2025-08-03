@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aging and Overdue Report System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> Aging and Overdue Report System</h1>
+            <p>Generate detailed aging analysis of outstanding amounts</p>
+        </header>
+
+        <div class="data-entry-section">
+            <div class="data-card">
+                <h3><i class="fas fa-file-invoice"></i> Transaction Data</h3>
+                <div class="table-controls">
+                    <button id="addRow" class="add-row-btn">
+                        <i class="fas fa-plus"></i> Add Row
+                    </button>
+                    <button id="clearData" class="clear-btn">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                    <button id="pasteData" class="paste-btn">
+                        <i class="fas fa-paste"></i> Paste Data
+                    </button>
+                    <button id="pasteMoreData" class="paste-more-btn">
+                        <i class="fas fa-plus-circle"></i> Paste More
+                    </button>
+                    <button id="downloadData" class="download-btn">
+                        <i class="fas fa-download"></i> Download Data
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Date (DD/MM/YYYY)</th>
+                                <th>Ref. No.</th>
+                                <th>Party's Name</th>
+                                <th>Amount (₹)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="serial-no">1</td>
+                                <td><input type="text" placeholder="01/01/2024" class="date-input"></td>
+                                <td><input type="text" placeholder="REF001" class="ref-input"></td>
+                                <td><input type="text" placeholder="Party Name" class="party-input"></td>
+                                <td><input type="number" placeholder="50000" class="amount-input"></td>
+                                <td>
+                                    <button class="delete-row-btn" onclick="deleteRow(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aging and Overdue Report Section -->
+        <div class="aging-section">
+            <div class="aging-header">
+                <h2><i class="fas fa-chart-line"></i> Aging and Overdue Report</h2>
+                <p>Generate detailed aging analysis of outstanding amounts</p>
+            </div>
+            
+            <div class="aging-controls">
+                <div class="aging-filter-group">
+                    <label for="agingDate">As of Date:</label>
+                    <input type="date" id="agingDate" value="">
+                </div>
+                <div class="aging-filter-group">
+                    <label for="agingPeriod">Aging Periods (days):</label>
+                    <input type="number" id="agingPeriod1" placeholder="30" value="30">
+                    <input type="number" id="agingPeriod2" placeholder="60" value="60">
+                    <input type="number" id="agingPeriod3" placeholder="90" value="90">
+                    <input type="number" id="agingPeriod4" placeholder="120" value="120">
+                </div>
+                <button id="generateAgingBtn" class="aging-btn">
+                    <i class="fas fa-chart-line"></i> Generate Aging Report
+                </button>
+            </div>
+
+            <div class="aging-results">
+                <div class="aging-summary">
+                    <div class="aging-stat">
+                        <span class="aging-number" id="totalOutstanding">₹0</span>
+                        <span class="aging-label">Total Outstanding</span>
+                    </div>
+                    <div class="aging-stat">
+                        <span class="aging-number" id="overdueAmount">₹0</span>
+                        <span class="aging-label">Overdue Amount</span>
+                    </div>
+                    <div class="aging-stat">
+                        <span class="aging-number" id="totalParties">0</span>
+                        <span class="aging-label">Total Parties</span>
+                    </div>
+                    <div class="aging-stat">
+                        <span class="aging-number" id="avgDaysOutstanding">0</span>
+                        <span class="aging-label">Avg Days Outstanding</span>
+                    </div>
+                </div>
+
+                <div class="aging-breakdown">
+                    <h3>Aging Breakdown</h3>
+                    <div class="aging-buckets">
+                        <div class="aging-bucket">
+                            <h4>Current (0-30 days)</h4>
+                            <span class="bucket-amount" id="bucket1">₹0</span>
+                            <span class="bucket-count" id="bucket1Count">0 parties</span>
+                        </div>
+                        <div class="aging-bucket">
+                            <h4>31-60 days</h4>
+                            <span class="bucket-amount" id="bucket2">₹0</span>
+                            <span class="bucket-count" id="bucket2Count">0 parties</span>
+                        </div>
+                        <div class="aging-bucket">
+                            <h4>61-90 days</h4>
+                            <span class="bucket-amount" id="bucket3">₹0</span>
+                            <span class="bucket-count" id="bucket3Count">0 parties</span>
+                        </div>
+                        <div class="aging-bucket">
+                            <h4>91-120 days</h4>
+                            <span class="bucket-amount" id="bucket4">₹0</span>
+                            <span class="bucket-count" id="bucket4Count">0 parties</span>
+                        </div>
+                        <div class="aging-bucket overdue">
+                            <h4>Over 120 days</h4>
+                            <span class="bucket-amount" id="bucket5">₹0</span>
+                            <span class="bucket-count" id="bucket5Count">0 parties</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aging-details">
+                    <h3>Detailed Aging Report</h3>
+                    
+                    <!-- Filter Controls -->
+                    <div class="aging-filters">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="searchFilter">Search:</label>
+                                <div class="search-container">
+                                    <input type="text" id="searchFilter" placeholder="Search by party name, ref no, or amount...">
+                                    <div id="searchSuggestions" class="search-suggestions"></div>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label for="partyFilter">Party Name:</label>
+                                <select id="partyFilter">
+                                    <option value="">All Parties</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="statusFilter">Status:</label>
+                                <select id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="Current">Current</option>
+                                    <option value="Overdue">Overdue</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="daysFilter">Days Outstanding:</label>
+                                <select id="daysFilter">
+                                    <option value="">All Days</option>
+                                    <option value="0-30">0-30 days</option>
+                                    <option value="31-60">31-60 days</option>
+                                    <option value="61-90">61-90 days</option>
+                                    <option value="91-120">91-120 days</option>
+                                    <option value="120+">Over 120 days</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="amountFilter">Amount Range:</label>
+                                <div class="amount-range">
+                                    <input type="number" id="minAmount" placeholder="Min Amount">
+                                    <span>to</span>
+                                    <input type="number" id="maxAmount" placeholder="Max Amount">
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label for="sortBy">Sort By:</label>
+                                <select id="sortBy">
+                                    <option value="days-desc">Days Outstanding (High to Low)</option>
+                                    <option value="days-asc">Days Outstanding (Low to High)</option>
+                                    <option value="amount-desc">Amount (High to Low)</option>
+                                    <option value="amount-asc">Amount (Low to High)</option>
+                                    <option value="party">Party Name (A-Z)</option>
+                                    <option value="date">Due Date</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button id="clearFilters" class="filter-btn secondary">
+                                <i class="fas fa-times"></i> Clear Filters
+                            </button>
+                            <button id="exportFiltered" class="filter-btn primary">
+                                <i class="fas fa-download"></i> Export Filtered
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="agingTable">
+                            <thead>
+                                <tr>
+                                    <th>Party Name</th>
+                                    <th>Ref. No.</th>
+                                    <th>Due Date</th>
+                                    <th>Days Outstanding</th>
+                                    <th>Amount</th>
+                                    <th>Aging Bucket</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="aging-export">
+                    <button id="exportAgingBtn" class="aging-export-btn">
+                        <i class="fas fa-download"></i> Export Aging Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paste Data Modal -->
+    <div id="pasteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Paste Data</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>Paste your data here:</strong></p>
+                <p style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                    Format: Date | Ref. No. | Party's Name | Amount<br>
+                    Date Formats Supported:<br>
+                    • DD/MM/YYYY (e.g., 02/04/2024)<br>
+                    • DD-MM-YYYY (e.g., 24-04-2024)<br>
+                    • DD-MMM-YY (Excel format, e.g., 02-Apr-24)<br>
+                    Supports: Tab, comma, or space separated data<br>
+                    Example: 24-04-2024 | REF001 | ABC Company | 22606.00
+                </p>
+                <textarea id="pasteTextarea" placeholder="24-04-2024&#9;REF001&#9;ABC Company&#9;22606.00&#10;25-04-2024&#9;REF002&#9;XYZ Corp&#9;199195.01&#10;01-Apr-24&#9;REF003&#9;DEF Ltd&#9;57045.01"></textarea>
+                <div class="modal-buttons">
+                    <button id="processPasteBtn" class="process-btn">Process Data</button>
+                    <button id="cancelPasteBtn" class="cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
